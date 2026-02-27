@@ -1,4 +1,83 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+const ENV_BASE_URL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/$/, '');
+
+const BASE_URL_CANDIDATES = ENV_BASE_URL
+    ? [ENV_BASE_URL]
+    : [
+        'http://127.0.0.1:8000/api',
+        'http://localhost:8000/api',
+        'http://127.0.0.1:8011/api',
+        'http://localhost:8011/api',
+        'http://127.0.0.1:8010/api',
+        'http://localhost:8010/api',
+    ];
+
+let activeBaseUrl = BASE_URL_CANDIDATES[0];
+
+function withTimeout(ms = 15000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), ms);
+    return { controller, timeoutId };
+}
+
+async function parseErrorResponse(response) {
+    try {
+        const payload = await response.json();
+        return payload?.detail || payload?.message || `Request failed (${response.status})`;
+    } catch {
+        return `Request failed (${response.status})`;
+    }
+}
+
+async function requestJson(path, options = {}) {
+    const { timeoutMs = 15000, ...fetchOptions } = options;
+    const preferredOrder = activeBaseUrl
+        ? [activeBaseUrl, ...BASE_URL_CANDIDATES.filter((url) => url !== activeBaseUrl)]
+        : BASE_URL_CANDIDATES;
+
+    let lastNetworkError = null;
+
+    for (const baseUrl of preferredOrder) {
+        const { controller, timeoutId } = withTimeout(timeoutMs);
+        try {
+            const response = await fetch(`${baseUrl}${path}`, {
+                ...fetchOptions,
+                signal: controller.signal,
+            });
+            clearTimeout(timeoutId);
+
+            if (!response.ok) {
+                if ([404, 405, 422].includes(response.status)) {
+                    lastNetworkError = new Error(`Endpoint mismatch on ${baseUrl} (${response.status})`);
+                    continue;
+                }
+                const message = await parseErrorResponse(response);
+                throw new Error(message);
+            }
+
+            activeBaseUrl = baseUrl;
+            return response.json();
+        } catch (error) {
+            clearTimeout(timeoutId);
+            const isNetworkError =
+                error?.name === 'AbortError' ||
+                error instanceof TypeError ||
+                /NetworkError|Failed to fetch|fetch/i.test(String(error?.message || ''));
+
+            if (isNetworkError) {
+                if (error?.name === 'AbortError') {
+                    lastNetworkError = new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s. Please try again.`);
+                } else {
+                    lastNetworkError = error;
+                }
+                continue;
+            }
+
+            throw error;
+        }
+    }
+
+    throw new Error(lastNetworkError?.message || 'Unable to reach backend API.');
+}
 
 /**
  * API service for interacting with the intelli-claim-ai backend.
@@ -9,15 +88,11 @@ const api = {
      * @param {FormData} formData - Multipart form data containing files and claim info.
      */
     async submitClaim(formData) {
-        const response = await fetch(`${BASE_URL}/claims/submit-upload`, {
+        return requestJson('/claims/submit-upload', {
             method: 'POST',
             body: formData,
+            timeoutMs: 180000,
         });
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to submit claim');
-        }
-        return response.json();
     },
 
     /**
@@ -25,12 +100,7 @@ const api = {
      * @param {string} email - Claimer's email.
      */
     async getClaimerDashboard(email) {
-        const response = await fetch(`${BASE_URL}/claims/dashboard/${encodeURIComponent(email)}`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch dashboard');
-        }
-        return response.json();
+        return requestJson(`/claims/dashboard/${encodeURIComponent(email)}`);
     },
 
     /**
@@ -38,12 +108,7 @@ const api = {
      * @param {string} claimId - The unique claim ID.
      */
     async getClaimDetails(claimId) {
-        const response = await fetch(`${BASE_URL}/claims/${claimId}`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch claim details');
-        }
-        return response.json();
+        return requestJson(`/claims/${claimId}`);
     },
 
     /**
@@ -52,12 +117,7 @@ const api = {
      */
     async listClaims(params = {}) {
         const query = new URLSearchParams(params).toString();
-        const response = await fetch(`${BASE_URL}/claims?${query}`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch claims');
-        }
-        return response.json();
+        return requestJson(`/claims?${query}`);
     },
 
     /**
@@ -65,12 +125,7 @@ const api = {
      * @param {number} threshold - Fraud score threshold.
      */
     async getReviewerQueue(threshold = 0.6) {
-        const response = await fetch(`${BASE_URL}/reviewer/queue?fraud_threshold=${threshold}`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch reviewer queue');
-        }
-        return response.json();
+        return requestJson(`/reviewer/queue?fraud_threshold=${threshold}`);
     },
 
     /**
@@ -79,40 +134,29 @@ const api = {
      * @param {Object} decision - { decision: 'approve'|'reject'|'request_more_info', note, reviewer_name, reviewer_email }
      */
     async submitReviewDecision(claimId, decision) {
-        const response = await fetch(`${BASE_URL}/reviewer/claims/${claimId}/decision`, {
+        return requestJson(`/reviewer/claims/${claimId}/decision`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(decision),
         });
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to submit decision');
-        }
-        return response.json();
     },
 
     /**
      * Get admin dashboard metrics.
      */
     async getAdminDashboard() {
-        const response = await fetch(`${BASE_URL}/admin/dashboard`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch admin dashboard');
-        }
-        return response.json();
+        return requestJson('/admin/dashboard');
+    },
+
+    async getAdminAnalytics() {
+        return requestJson('/admin/analytics');
     },
 
     /**
      * Get user activity for admin.
      */
     async getUserActivity() {
-        const response = await fetch(`${BASE_URL}/admin/users/activity`);
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.detail || 'Failed to fetch user activity');
-        }
-        return response.json();
+        return requestJson('/admin/users/activity');
     }
 };
 

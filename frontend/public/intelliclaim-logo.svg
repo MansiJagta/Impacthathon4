@@ -1,0 +1,30 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="shieldGrad" x1="48" y1="36" x2="208" y2="220" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00FFFF"/>
+      <stop offset="0.55" stop-color="#9D00FF"/>
+      <stop offset="1" stop-color="#FF007F"/>
+    </linearGradient>
+    <linearGradient id="lineGrad" x1="62" y1="128" x2="194" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00FFFF"/>
+      <stop offset="1" stop-color="#FF007F"/>
+    </linearGradient>
+    <filter id="glow" x="0" y="0" width="256" height="256" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="256" height="256" rx="40" fill="#05050C"/>
+
+  <path d="M128 26L208 58V123C208 176.2 172.2 222.6 128 236C83.8 222.6 48 176.2 48 123V58L128 26Z" fill="url(#shieldGrad)" fill-opacity="0.14" stroke="url(#shieldGrad)" stroke-width="8" filter="url(#glow)"/>
+
+  <path d="M62 128H92L108 106L124 150L142 116L156 136H194" stroke="url(#lineGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+
+  <circle cx="92" cy="128" r="6" fill="#00FFFF"/>
+  <circle cx="142" cy="116" r="6" fill="#9D00FF"/>
+  <circle cx="194" cy="136" r="6" fill="#FF007F"/>
+</svg>

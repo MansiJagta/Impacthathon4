@@ -1,308 +1,328 @@
 import { C } from "../constants/theme";
-import { useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-const FeatureCard = ({ title, desc, icon }) => (
+const showcaseImages = [
+    "/home-showcase-1.svg",
+    "/home-showcase-2.svg",
+    "/home-showcase-3.svg"
+];
+
+const FeatureCard = ({ title, desc, icon, delay = "0s" }) => (
     <div
+        className="glass-card"
         style={{
-            background: "#FFFFFF",
-            border: `1px solid #E2E8F0`,
-            borderRadius: 12,
-            padding: "40px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-            transition: "all 0.3s ease",
-            cursor: "default",
-            backdropFilter: "blur(6px)",
-        }}
-        onMouseEnter={(e) => {
-            e.currentTarget.style.transform = "translateY(-8px)";
-            e.currentTarget.style.borderColor = "#2563EB";
-            e.currentTarget.style.boxShadow =
-                "0 12px 30px rgba(37, 99, 235, 0.1)";
-        }}
-        onMouseLeave={(e) => {
-            e.currentTarget.style.transform = "translateY(0)";
-            e.currentTarget.style.borderColor = "#E2E8F0";
-            e.currentTarget.style.boxShadow = "none";
+            borderRadius: 16,
+            padding: 24,
+            animation: `fadeInUp 0.7s ease ${delay} both`,
+            boxShadow: "0 0 18px rgba(0, 255, 255, 0.18)",
         }}
     >
         <div
             style={{
-                fontSize: 40,
-                background: "#EFF6FF",
-                width: 80,
-                height: 80,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                width: 56,
+                height: 56,
                 borderRadius: 12,
+                display: "grid",
+                placeItems: "center",
+                fontSize: 24,
+                background: "linear-gradient(135deg, rgba(0,255,255,0.2), rgba(157,0,255,0.25))",
+                marginBottom: 14,
+                border: `1px solid ${C.glassBorder}`,
             }}
         >
             {icon}
         </div>
-
-        <h3 style={{ color: "#0F172A", fontSize: 24, fontWeight: 800 }}>
-            {title}
-        </h3>
-
-        <p style={{ color: "#64748B", fontSize: 16, lineHeight: 1.6 }}>
-            {desc}
-        </p>
+        <h3 style={{ color: C.text, fontSize: 20, fontWeight: 800, marginBottom: 8 }}>{title}</h3>
+        <p style={{ color: C.muted, lineHeight: 1.6 }}>{desc}</p>
     </div>
 );
 
 export default function Home() {
     const navigate = useNavigate();
-    const [showTitle, setShowTitle] = useState(false);
+    const location = useLocation();
+    const [ready, setReady] = useState(false);
 
     useEffect(() => {
-        setTimeout(() => setShowTitle(true), 200);
+        const timer = setTimeout(() => setReady(true), 120);
+        return () => clearTimeout(timer);
     }, []);
 
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const section = params.get("section");
+        if (!section) return;
+
+        const timer = setTimeout(() => {
+            const target = document.getElementById(section);
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+        }, 120);
+
+        return () => clearTimeout(timer);
+    }, [location.search]);
+
     return (
-        <div
-            style={{
-                minHeight: "100vh",
-                backgroundImage: `
-      linear-gradient(to bottom right, rgba(248,250,252,0.75), rgba(255,255,255,0.75)),
-      url("https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=2070&auto=format&fit=crop")
-    `,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundAttachment: "fixed",
-                backgroundRepeat: "no-repeat",
-            }}
-        >
-            {/* HERO */}
+        <div style={{ minHeight: "100%" }}>
             <section
+                className="scanlines"
                 style={{
-                    padding: "160px 24px 100px",
-                    maxWidth: 1200,
-                    margin: "0 auto",
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 32,
+                    padding: "72px 24px 36px",
+                    position: "relative",
+                    overflow: "hidden",
                 }}
             >
                 <div
                     style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 8,
-                        background: "#EFF6FF",
-                        border: `1px solid #DBEAFE`,
-                        padding: "8px 20px",
-                        borderRadius: 30,
-                        color: "#2563EB",
-                        fontSize: 13,
-                        fontWeight: 800,
-                        textTransform: "uppercase",
-                        letterSpacing: 1.5,
-                        alignSelf: "flex-start",
+                        position: "absolute",
+                        inset: 0,
+                        background:
+                            "radial-gradient(circle at 18% 20%, rgba(157,0,255,0.18), transparent 32%), radial-gradient(circle at 82% 12%, rgba(0,255,255,0.16), transparent 30%)",
                     }}
-                >
-                    🛡️ AI-Powered Insurance Validation
-                </div>
+                />
 
-                <h1
-                    style={{
-                        color: "#0F172A",
-                        fontSize: "clamp(48px, 8vw, 84px)",
-                        fontWeight: 900,
-                        lineHeight: 1,
-                        letterSpacing: -2,
-                        overflow: "hidden",
-                    }}
-                >
-                    <span
+                <div style={{ maxWidth: 1240, margin: "0 auto", position: "relative", zIndex: 2 }}>
+                    <div
                         style={{
-                            display: "block",
-                            transform: showTitle
-                                ? "translateY(0)"
-                                : "translateY(60px)",
-                            opacity: showTitle ? 1 : 0,
-                            transition: "all 0.8s ease",
+                            display: "inline-flex",
+                            gap: 8,
+                            alignItems: "center",
+                            color: C.blue,
+                            border: `1px solid ${C.glassBorder}`,
+                            borderRadius: 999,
+                            padding: "8px 14px",
+                            background: "rgba(0, 255, 255, 0.08)",
+                            fontFamily: C.mono,
+                            marginBottom: 20,
                         }}
                     >
-                        Process Claims in
-                    </span>
-
-                    <span
-                        style={{
-                            display: "block",
-                            color: "#2563EB",
-                            transform: showTitle
-                                ? "translateY(0)"
-                                : "translateY(80px)",
-                            opacity: showTitle ? 1 : 0,
-                            transition: "all 1s ease",
-                            transitionDelay: "0.2s",
-                        }}
-                    >
-                        Minutes, Not Months
-                    </span>
-                </h1>
-
-                <p
-                    style={{
-                        color: "#475569",
-                        fontSize: 22,
-                        maxWidth: 650,
-                        lineHeight: 1.6,
-                    }}
-                >
-                    Intelligent automation with fraud detection, policy validation &
-                    instant approvals for trusted insurance providers.
-                </p>
-
-                <div
-                    style={{
-                        display: "flex",
-                        gap: 20,
-                        marginTop: 20,
-                        flexWrap: "wrap",
-                    }}
-                >
-                    <button
-                        onClick={() => navigate("/role-select")}
-                        style={{
-                            background: "#2563EB",
-                            color: "#FFFFFF",
-                            border: "none",
-                            padding: "20px 48px",
-                            borderRadius: 8,
-                            fontSize: 20,
-                            fontWeight: 900,
-                            cursor: "pointer",
-                            boxShadow:
-                                "0px 4px 12px rgba(37, 99, 235, 0.15)",
-                            transition: "all 0.3s ease",
-                        }}
-                        onMouseEnter={(e) =>
-                        (e.currentTarget.style.transform =
-                            "translateY(-2px)")
-                        }
-                        onMouseLeave={(e) =>
-                        (e.currentTarget.style.transform =
-                            "translateY(0)")
-                        }
-                    >
-                        Get Started →
-                    </button>
-
-                    <button
-                        style={{
-                            background: "#EFF6FF",
-                            color: "#2563EB",
-                            border: "1px solid #DBEAFE",
-                            padding: "20px 40px",
-                            borderRadius: 8,
-                            fontSize: 20,
-                            fontWeight: 700,
-                            cursor: "pointer",
-                            transition: "all 0.3s ease",
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.background = "#DBEAFE";
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.background = "#EFF6FF";
-                        }}
-                    >
-                        Watch Demo
-                    </button>
-                </div>
-            </section>
-
-            {/* FEATURES */}
-            <section
-                style={{
-                    padding: "120px 24px",
-                    borderTop: `1px solid #E2E8F0`,
-                    borderBottom: `1px solid #E2E8F0`,
-                }}
-            >
-                <div
-                    style={{
-                        maxWidth: 1200,
-                        margin: "0 auto",
-                        display: "grid",
-                        gridTemplateColumns:
-                            "repeat(auto-fit, minmax(250px, 1fr))",
-                        gap: 32,
-                    }}
-                >
-                    <FeatureCard
-                        title="Claims Processing"
-                        desc="Resolve most claims automatically in real time."
-                        icon="🏥"
-                    />
-                    <FeatureCard
-                        title="Fraud Detection"
-                        desc="Identify anomalies and intercept fraud instantly."
-                        icon="🔍"
-                    />
-                    <FeatureCard
-                        title="Policy Validation"
-                        desc="Verify coverage and limits instantly."
-                        icon="🛡️"
-                    />
-                    <FeatureCard
-                        title="Instant Approvals"
-                        desc="Low-risk claims approved immediately."
-                        icon="⚡"
-                    />
-                </div>
-            </section>
-
-            {/* INDUSTRIES */}
-            <section style={{ padding: "100px 24px" }}>
-                <div
-                    style={{
-                        maxWidth: 1200,
-                        margin: "0 auto",
-                        textAlign: "center",
-                    }}
-                >
-                    <h2
-                        style={{
-                            color: "#0F172A",
-                            fontSize: 40,
-                            fontWeight: 900,
-                            marginBottom: 60,
-                        }}
-                    >
-                        Supported Industries
-                    </h2>
+                        AI-POWERED CLAIMS COMMAND CENTER
+                    </div>
 
                     <div
                         style={{
-                            display: "flex",
-                            justifyContent: "center",
-                            gap: 32,
-                            flexWrap: "wrap",
+                            display: "grid",
+                            gridTemplateColumns: "1.15fr 0.85fr",
+                            gap: 28,
+                            alignItems: "center",
                         }}
                     >
-                        {["Health & Life", "Motor & Auto", "Home & Property"].map(
-                            (industry) => (
-                                <div
-                                    key={industry}
+                        <div>
+                            <h1
+                                style={{
+                                    fontSize: "clamp(38px, 6vw, 74px)",
+                                    lineHeight: 1,
+                                    marginBottom: 16,
+                                    letterSpacing: -1,
+                                }}
+                            >
+                                <span
                                     style={{
-                                        padding: "40px 60px",
-                                        background: "#FFFFFF",
-                                        border: `1px solid #E2E8F0`,
-                                        borderRadius: 12,
-                                        fontWeight: 800,
-                                        color: "#0F172A",
-                                        backdropFilter: "blur(6px)",
+                                        display: "block",
+                                        color: C.text,
+                                        transform: ready ? "translateY(0)" : "translateY(30px)",
+                                        opacity: ready ? 1 : 0,
+                                        transition: "all 0.7s ease",
                                     }}
                                 >
-                                    {industry}
-                                </div>
-                            )
-                        )}
+                                    Hyper-Accurate
+                                </span>
+                                <span
+                                    style={{
+                                        display: "block",
+                                        background: "linear-gradient(90deg, #00FFFF, #9D00FF, #FF007F)",
+                                        WebkitBackgroundClip: "text",
+                                        color: "transparent",
+                                        transform: ready ? "translateY(0)" : "translateY(44px)",
+                                        opacity: ready ? 1 : 0,
+                                        transition: "all 0.9s ease",
+                                    }}
+                                >
+                                    Intelligent Claim Ops
+                                </span>
+                            </h1>
+
+                            <p style={{ color: C.muted, fontSize: 20, maxWidth: 720, lineHeight: 1.6 }}>
+                                Run fraud scoring, policy validation, and auto-decisioning through a single neon-grade workflow built for speed and trust.
+                            </p>
+
+                            <div style={{ marginTop: 24, display: "flex", gap: 14, flexWrap: "wrap" }}>
+                                <button
+                                    onClick={() => navigate("/role-select")}
+                                    style={{
+                                        background: C.accent,
+                                        color: C.text,
+                                        border: "none",
+                                        borderRadius: 10,
+                                        padding: "14px 24px",
+                                        fontWeight: 800,
+                                        cursor: "pointer",
+                                        animation: "pulseGlow 2.2s ease-in-out infinite",
+                                    }}
+                                >
+                                    Launch Portal
+                                </button>
+                                <button
+                                    style={{
+                                        background: "rgba(0,255,255,0.09)",
+                                        color: C.blue,
+                                        border: `1px solid ${C.glassBorder}`,
+                                        borderRadius: 10,
+                                        padding: "14px 24px",
+                                        fontWeight: 700,
+                                        cursor: "pointer",
+                                    }}
+                                >
+                                    Watch Product Tour
+                                </button>
+                            </div>
+                        </div>
+
+                        <div
+                            className="glass-card"
+                            style={{
+                                borderRadius: 18,
+                                padding: 14,
+                                animation: "floatY 4s ease-in-out infinite",
+                                boxShadow: "0 0 22px rgba(157, 0, 255, 0.28)",
+                            }}
+                        >
+                            <img
+                                src={showcaseImages[0]}
+                                alt="Cyberpunk analytics dashboard"
+                                style={{ width: "100%", height: 320, objectFit: "cover", borderRadius: 12 }}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="about" style={{ padding: "24px", maxWidth: 1240, margin: "0 auto" }}>
+                <div className="glass-card" style={{ borderRadius: 16, padding: 28, marginBottom: 18 }}>
+                    <h2 style={{ color: C.text, fontSize: 30, fontWeight: 900, marginBottom: 12 }}>About IntelliClaim AI</h2>
+                    <p style={{ color: C.muted, lineHeight: 1.75, maxWidth: 980 }}>
+                        IntelliClaim AI is an AI-powered insurance operations platform focused on faster settlements, transparent reasoning,
+                        and proactive fraud detection. It combines document intelligence, policy validation, and reviewer tooling in one secure workflow.
+                    </p>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 16 }}>
+                    {showcaseImages.slice(1).concat(showcaseImages[0]).map((img, idx) => (
+                        <div
+                            key={img + idx}
+                            className="glass-card"
+                            style={{ borderRadius: 14, overflow: "hidden", animation: `fadeInUp 0.7s ease ${idx * 0.14}s both` }}
+                        >
+                            <img src={img} alt="Futuristic claim operations visual" style={{ width: "100%", height: 190, objectFit: "cover" }} />
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            <section id="features" style={{ padding: "54px 24px 36px" }}>
+                <div style={{ maxWidth: 1240, margin: "0 auto" }}>
+                    <h2 style={{ color: C.text, fontSize: 34, fontWeight: 900, marginBottom: 22 }}>Platform Capabilities</h2>
+                    <div style={{ display: "grid", gap: 18, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+                        <FeatureCard
+                            icon="⚡"
+                            title="Real-Time Decisions"
+                            desc="AI triages low-risk claims instantly and routes edge-cases to manual review with evidence trails."
+                        />
+                        <FeatureCard
+                            icon="🛰️"
+                            title="Fraud Signal Fusion"
+                            desc="Cross-document consistency checks and anomaly detection combine to surface suspicious patterns fast."
+                            delay="0.1s"
+                        />
+                        <FeatureCard
+                            icon="🧬"
+                            title="Policy Intelligence"
+                            desc="Coverage matching, exclusions, and claim limits are validated against policy text in one flow."
+                            delay="0.2s"
+                        />
+                        <FeatureCard
+                            icon="📊"
+                            title="Neon Analytics"
+                            desc="Live operational insights track approval rates, queue health, and high-risk concentration by claim type."
+                            delay="0.3s"
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <section style={{ padding: "30px 24px 88px" }}>
+                <div
+                    className="glass-card"
+                    style={{
+                        maxWidth: 1240,
+                        margin: "0 auto",
+                        borderRadius: 16,
+                        padding: "24px 28px",
+                        borderColor: C.purple,
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: 16,
+                        flexWrap: "wrap",
+                    }}
+                >
+                    <div>
+                        <div style={{ color: C.text, fontSize: 20, fontWeight: 800, marginBottom: 6 }}>IntelliClaim AI Home Footer</div>
+                        <div style={{ color: C.muted, fontSize: 14 }}>Built for high-trust claims automation and reviewer-grade transparency.</div>
+                    </div>
+                    <button
+                        onClick={() => navigate("/role-select")}
+                        style={{
+                            background: C.accent,
+                            color: C.text,
+                            border: "none",
+                            borderRadius: 10,
+                            padding: "12px 20px",
+                            fontWeight: 800,
+                            cursor: "pointer",
+                            boxShadow: `0 0 12px ${C.accent}`,
+                        }}
+                    >
+                        Start Now
+                    </button>
+                </div>
+            </section>
+
+            <section style={{ padding: "0 24px 48px" }}>
+                <div
+                    className="glass-card"
+                    style={{
+                        maxWidth: 1240,
+                        margin: "0 auto",
+                        borderRadius: 16,
+                        padding: "20px 28px",
+                        borderColor: C.border,
+                        display: "grid",
+                        gridTemplateColumns: "1.3fr 1fr 1fr",
+                        gap: 16,
+                    }}
+                >
+                    <div>
+                        <div style={{ color: C.text, fontSize: 17, fontWeight: 800, marginBottom: 8 }}>IntelliClaim AI</div>
+                        <div style={{ color: C.muted, fontSize: 13, lineHeight: 1.6 }}>
+                            Intelligent insurance claims platform powered by LangGraph and FastAPI for transparency, speed, and fraud resilience.
+                        </div>
+                    </div>
+                    <div>
+                        <div style={{ color: C.blue, fontSize: 12, fontWeight: 800, marginBottom: 8 }}>Quick Links</div>
+                        <div style={{ color: C.muted, fontSize: 13, display: "grid", gap: 6 }}>
+                            <span>About</span>
+                            <span>Features</span>
+                            <span>Role Selection</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style={{ color: C.accent, fontSize: 12, fontWeight: 800, marginBottom: 8 }}>Support</div>
+                        <div style={{ color: C.muted, fontSize: 13, display: "grid", gap: 6 }}>
+                            <span>support@intelliclaim.ai</span>
+                            <span>Mon–Sat · 9:00–19:00 IST</span>
+                            <span>© 2026 IntelliClaim AI</span>
+                        </div>
                     </div>
                 </div>
             </section>

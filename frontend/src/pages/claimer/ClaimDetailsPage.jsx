@@ -41,7 +41,7 @@ const DocItem = ({ name, status }) => (
         justifyContent: "space-between",
         alignItems: "center",
         padding: "16px",
-        background: "rgba(255,255,255,0.03)",
+        background: "rgba(157,0,255,0.09)",
         borderRadius: 8,
         marginBottom: 12,
         border: `1px solid ${C.border}`
@@ -50,7 +50,7 @@ const DocItem = ({ name, status }) => (
             <span style={{ fontSize: 20 }}>📄</span>
             <span style={{ color: C.text, fontSize: 13, fontWeight: 600 }}>{name}</span>
         </div>
-        <span style={{ color: C.green, fontSize: 11, fontWeight: 800 }}>{status}</span>
+        <span style={{ color: C.blue, fontSize: 11, fontWeight: 800 }}>{status}</span>
     </div>
 );
 
@@ -71,7 +71,7 @@ const ActionButton = ({ label, color, onClick, disabled }) => (
         style={{
             background: color,
             border: "none",
-            color: "white",
+            color: C.text,
             padding: "12px 24px",
             borderRadius: 8,
             fontWeight: 700,
@@ -136,6 +136,64 @@ export default function ClaimDetailsPage() {
     if (error && !claim) return <div style={{ padding: 40, color: C.red }}>Error: {error}</div>;
     if (!claim) return <div style={{ padding: 40, color: C.text }}>Claim not found.</div>;
 
+    const normalize = (value) => {
+        if (value === null || value === undefined) return null;
+        if (Array.isArray(value)) {
+            for (const item of value) {
+                const picked = normalize(item);
+                if (picked !== null) return picked;
+            }
+            return null;
+        }
+        if (typeof value === "string") {
+            const text = value.trim();
+            if (!text) return null;
+            const lowered = text.toLowerCase();
+            const placeholders = ["n/a", "na", "none", "null", "unknown", "not found", "not available", "-"];
+            if (placeholders.includes(lowered)) return null;
+            return text;
+        }
+        return value;
+    };
+
+    const toAmount = (value) => {
+        const normalized = normalize(value);
+        if (normalized === null) return null;
+        if (typeof normalized === "number") return normalized;
+        const clean = String(normalized).replace(/[^\d.]/g, "");
+        if (!clean) return null;
+        const num = Number(clean);
+        return Number.isFinite(num) ? num : null;
+    };
+
+    const node1 = claim?.metadata?.node1_output || {};
+    const entities = node1?.extracted_entities || {};
+    const docs = Array.isArray(node1?.documents) ? node1.documents : [];
+
+    const pickFromDocs = (...keys) => {
+        for (const doc of docs) {
+            const fields = doc?.fields || {};
+            const structured = doc?.structured_fields || {};
+            for (const key of keys) {
+                const picked = normalize(fields?.[key]) || normalize(structured?.[key]);
+                if (picked !== null) return picked;
+            }
+        }
+        return null;
+    };
+
+    const displayPhone = normalize(claim?.claimer?.phone) || normalize(entities?.phone) || pickFromDocs("phone", "mobile", "contact_number");
+    const displayAddress = normalize(claim?.claimer?.address) || normalize(entities?.address) || pickFromDocs("address", "patient_address");
+    const displayHospital = normalize(claim?.hospital) || normalize(entities?.hospital_name) || pickFromDocs("hospital_name", "provider");
+    const displayAdmission = normalize(claim?.admission_date) || normalize(entities?.admission_date) || normalize(entities?.date) || pickFromDocs("admission_date", "date");
+    const displayDiagnosis = normalize(claim?.diagnosis) || normalize(entities?.diagnosis) || pickFromDocs("diagnosis", "provisional_diagnosis");
+    const displayAmount =
+        toAmount(claim?.claimed_amount) ??
+        toAmount(claim?.claim_amount) ??
+        toAmount(entities?.total_amount) ??
+        toAmount(entities?.amount) ??
+        toAmount(pickFromDocs("total_amount", "amount"));
+
     // Helper to get nested value
     const getVal = (path, fallback = "N/A") => {
         try {
@@ -150,7 +208,7 @@ export default function ClaimDetailsPage() {
     };
 
     return (
-        <div style={{ padding: 40, backgroundColor: "#0b0f1a", minHeight: "100vh" }}>
+        <div style={{ padding: 40, backgroundColor: "transparent", minHeight: "100vh" }}>
             <button
                 onClick={() => navigate(-1)}
                 style={{
@@ -160,7 +218,8 @@ export default function ClaimDetailsPage() {
                     color: C.text,
                     padding: "10px 16px",
                     borderRadius: 8,
-                    cursor: "pointer"
+                    cursor: "pointer",
+                    boxShadow: `0 0 12px ${C.border}`,
                 }}
             >
                 ← Back to Dashboard
@@ -171,7 +230,7 @@ export default function ClaimDetailsPage() {
                 border: `1px solid ${C.border}`,
                 borderRadius: 16,
                 padding: 32,
-                boxShadow: "0 10px 30px rgba(0,0,0,0.5)"
+                boxShadow: "0 0 24px rgba(157, 0, 255, 0.22)"
             }}>
 
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 32 }}>
@@ -183,11 +242,11 @@ export default function ClaimDetailsPage() {
                     </div>
 
                     <div style={{
-                        background: "#6366f111",
-                        border: "1px solid #6366f144",
+                        background: "rgba(157,0,255,0.16)",
+                        border: `1px solid ${C.purple}66`,
                         padding: "12px 24px",
                         borderRadius: 12,
-                        color: "#818cf8",
+                        color: C.purple,
                         fontWeight: 700,
                         height: "fit-content"
                     }}>
@@ -197,22 +256,22 @@ export default function ClaimDetailsPage() {
 
                 <div style={{ display: "flex", gap: 16, marginBottom: 32 }}>
                     <div style={{
-                        background: (claim.fraud_score || 0) < 0.3 ? "#22c55e11" : "#ef444411",
-                        border: `1px solid ${(claim.fraud_score || 0) < 0.3 ? "#22c55e44" : "#ef444444"}`,
+                        background: (claim.fraud_score || 0) < 0.3 ? "rgba(0,255,255,0.16)" : "rgba(255,0,127,0.16)",
+                        border: `1px solid ${(claim.fraud_score || 0) < 0.3 ? `${C.blue}88` : `${C.accent}88`}`,
                         padding: "10px 18px",
                         borderRadius: 8,
-                        color: (claim.fraud_score || 0) < 0.3 ? "#4ade80" : "#f87171",
+                        color: (claim.fraud_score || 0) < 0.3 ? C.blue : C.accent,
                         fontWeight: 700
                     }}>
                         Fraud Score: {((claim.fraud_score || 0) * 100).toFixed(0)}% ({(claim.fraud_score || 0) < 0.3 ? "Low Risk" : "High Risk"})
                     </div>
 
                     <div style={{
-                        background: (claim.risk_score || 0) < 0.3 ? "#22c55e11" : "#ef444411",
-                        border: `1px solid ${(claim.risk_score || 0) < 0.3 ? "#22c55e44" : "#ef444444"}`,
+                        background: (claim.risk_score || 0) < 0.3 ? "rgba(0,255,255,0.16)" : "rgba(255,95,0,0.16)",
+                        border: `1px solid ${(claim.risk_score || 0) < 0.3 ? `${C.blue}88` : `${C.orange}88`}`,
                         padding: "10px 18px",
                         borderRadius: 8,
-                        color: (claim.risk_score || 0) < 0.3 ? "#4ade80" : "#f87171",
+                        color: (claim.risk_score || 0) < 0.3 ? C.blue : C.orange,
                         fontWeight: 700
                     }}>
                         Risk Score: {((claim.risk_score || 0) * 100).toFixed(0)}% ({(claim.risk_score || 0) < 0.3 ? "Valid" : "Critical"})
@@ -220,7 +279,7 @@ export default function ClaimDetailsPage() {
                 </div>
 
                 <div style={{
-                    background: "#1e293b",
+                    background: "rgba(10,10,18,0.7)",
                     padding: 24,
                     borderRadius: 12,
                     marginBottom: 32,
@@ -235,7 +294,7 @@ export default function ClaimDetailsPage() {
                     <div style={{ color: C.muted, marginBottom: 12 }}>
                         System Confidence: {((claim.confidence || 0) * 100).toFixed(0)}%
                     </div>
-                    <div style={{ color: C.text, fontSize: 15, lineHeight: 1.6, backgroundColor: "#0f172a", padding: 16, borderRadius: 8 }}>
+                    <div style={{ color: C.text, fontSize: 15, lineHeight: 1.6, backgroundColor: "rgba(7,7,15,0.9)", padding: 16, borderRadius: 8, border: `1px solid ${C.border}` }}>
                         "{claim.explanation || "No explanation provided."}"
                     </div>
                 </div>
@@ -247,15 +306,15 @@ export default function ClaimDetailsPage() {
                             <Info label="Policy Number" value={claim.policy_number} />
                             <Info label="Aadhaar ID" value={getVal('claimer.aadhaar_id')} />
                             <Info label="Email" value={getVal('claimer.email')} />
-                            <Info label="Phone" value={getVal('claimer.phone')} />
-                            <Info label="Address" value={getVal('claimer.address')} />
+                            <Info label="Phone" value={displayPhone} />
+                            <Info label="Address" value={displayAddress} />
                         </Section>
 
                         <Section title="Hospital & Medical">
-                            <Info label="Provider" value={claim.hospital} />
-                            <Info label="Admission Date" value={claim.admission_date} />
-                            <Info label="Diagnosis" value={claim.diagnosis} />
-                            <Info label="Claim Amount" value={claim.claimed_amount || claim.claim_amount ? `₹${(claim.claimed_amount || claim.claim_amount).toLocaleString()}` : "N/A"} />
+                            <Info label="Provider" value={displayHospital} />
+                            <Info label="Admission Date" value={displayAdmission} />
+                            <Info label="Diagnosis" value={displayDiagnosis} />
+                            <Info label="Claim Amount" value={displayAmount !== null ? `₹${displayAmount.toLocaleString()}` : "N/A"} />
                         </Section>
                     </div>
 
@@ -281,13 +340,13 @@ export default function ClaimDetailsPage() {
                 <div style={{ marginTop: 20 }}>
                     <button
                         onClick={() => setShowReasoning(!showReasoning)}
-                        style={{ background: "transparent", border: "none", color: "#60a5fa", cursor: "pointer", fontWeight: 700 }}
+                        style={{ background: "transparent", border: "none", color: C.blue, cursor: "pointer", fontWeight: 700 }}
                     >
                         {showReasoning ? "Hide Agent Reasoning ▲" : "View Agent Reasoning ▼"}
                     </button>
 
                     {showReasoning && (
-                        <div style={{ marginTop: 16, padding: 24, background: "#0f172a", borderRadius: 12, border: `1px solid ${C.border}` }}>
+                        <div style={{ marginTop: 16, padding: 24, background: "rgba(7,7,15,0.9)", borderRadius: 12, border: `1px solid ${C.border}` }}>
                             {claim.reasoning && claim.reasoning.length > 0 ? (
                                 claim.reasoning.map((step, idx) => (
                                     <ReasoningNode
@@ -320,7 +379,7 @@ export default function ClaimDetailsPage() {
                         placeholder="Add internal notes for the audit trail..."
                         value={note}
                         onChange={(e) => setNote(e.target.value)}
-                        style={{ width: "100%", height: 80, background: "#0f172a", border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, color: C.text, marginBottom: 20 }}
+                        style={{ width: "100%", height: 80, background: "rgba(7,7,15,0.9)", border: `1px solid ${C.border}`, borderRadius: 8, padding: 12, color: C.text, marginBottom: 20 }}
                     />
                 </div>
             </div>

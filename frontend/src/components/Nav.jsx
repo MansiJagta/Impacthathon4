@@ -1,9 +1,10 @@
 import { C } from "../constants/theme";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function Nav() {
 
     const navigate = useNavigate();
+    const location = useLocation();
     const role = localStorage.getItem("userRole");
 
     const handleLogout = () => {
@@ -11,31 +12,53 @@ export default function Nav() {
         navigate("/");
     };
 
+    const goToSection = (sectionId) => {
+        if (location.pathname !== "/") {
+            navigate(`/?section=${sectionId}`);
+            return;
+        }
+
+        const section = document.getElementById(sectionId);
+        if (section) {
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    };
+
     return (
         <nav style={{
-            background: "#FFFFFF",
-            borderBottom: `1px solid #E2E8F0`,
+            background: "rgba(10,10,18,0.92)",
+            borderBottom: `1px solid ${C.border}`,
             padding: "12px 28px",
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
             position: "sticky",
             top: 0,
-            zIndex: 100
+            zIndex: 100,
+            boxShadow: "0 2px 20px rgba(157, 0, 255, 0.2)",
+            backdropFilter: "blur(10px)"
         }}>
 
             {/* Logo */}
             <div
                 onClick={() => navigate("/")}
                 style={{
-                    color: "#0F172A",
-                    fontWeight: 700,
+                    color: C.text,
+                    fontWeight: 800,
                     fontSize: 18,
-                    letterSpacing: 1,
-                    cursor: "pointer"
+                    letterSpacing: 1.2,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
                 }}
             >
-                IntelliClaim
+                <img
+                    src="/intelliclaim-logo.svg"
+                    alt="IntelliClaim logo"
+                    style={{ width: 32, height: 32, borderRadius: 6 }}
+                />
+                <span>IntelliClaim AI</span>
             </div>
 
             {/* Right Side */}
@@ -45,15 +68,16 @@ export default function Nav() {
 
                         {/* Role Badge */}
                         <div style={{
-                            background: "#EFF6FF",
-                            color: "#2563EB",
+                            background: "rgba(157, 0, 255, 0.16)",
+                            color: C.blue,
                             padding: "4px 12px",
                             borderRadius: 20,
                             fontSize: 12,
                             fontWeight: 700,
                             display: "flex",
                             alignItems: "center",
-                            gap: 6
+                            gap: 6,
+                            border: `1px solid ${C.border}`
                         }}>
                             👤 {role.charAt(0).toUpperCase() + role.slice(1)}
                         </div>
@@ -63,8 +87,8 @@ export default function Nav() {
                             onClick={handleLogout}
                             style={{
                                 background: "transparent",
-                                border: `1px solid #E2E8F0`,
-                                color: "#0F172A",
+                                border: `1px solid ${C.glassBorder}`,
+                                color: C.text,
                                 padding: "4px 12px",
                                 borderRadius: 4,
                                 cursor: "pointer",
@@ -77,12 +101,53 @@ export default function Nav() {
                     </div>
                 ) : (
                     <div style={{ display: "flex", gap: 20 }}>
+                        <button
+                            onClick={() => goToSection("about")}
+                            style={{
+                                background: "transparent",
+                                color: C.text,
+                                border: "none",
+                                fontSize: 16,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                transition: "all 0.3s ease",
+                            }}
+                            onMouseEnter={(e) => {
+                                e.target.style.color = C.purple;
+                            }}
+                            onMouseLeave={(e) => {
+                                e.target.style.color = C.text;
+                            }}
+                        >
+                            About
+                        </button>
+
+                        <button
+                            onClick={() => goToSection("features")}
+                            style={{
+                                background: "transparent",
+                                color: C.text,
+                                border: "none",
+                                fontSize: 16,
+                                fontWeight: 600,
+                                cursor: "pointer",
+                                transition: "all 0.3s ease",
+                            }}
+                            onMouseEnter={(e) => {
+                                e.target.style.color = C.blue;
+                            }}
+                            onMouseLeave={(e) => {
+                                e.target.style.color = C.text;
+                            }}
+                        >
+                            Features
+                        </button>
 
                         <button
                             onClick={() => navigate("/role-select")}
                             style={{
                                 background: "transparent",
-                                color: "#0F172A",
+                                color: C.text,
                                 border: "none",
                                 fontSize: 16,
                                 fontWeight: 600,
@@ -91,11 +156,11 @@ export default function Nav() {
                                 transition: "all 0.3s ease",
                             }}
                             onMouseEnter={(e) => {
-                                e.target.style.color = "#2563EB";
+                                e.target.style.color = C.blue;
                                 e.target.style.transform = "translateY(-2px)";
                             }}
                             onMouseLeave={(e) => {
-                                e.target.style.color = "#0F172A";
+                                e.target.style.color = C.text;
                                 e.target.style.transform = "translateY(0)";
                             }}
                         >
@@ -105,24 +170,24 @@ export default function Nav() {
                         <button
                             onClick={() => navigate("/role-select")}
                             style={{
-                                background: "#2563EB",
-                                color: "#FFFFFF",
+                                background: C.accent,
+                                color: C.text,
                                 border: "none",
                                 padding: "8px 18px",
                                 borderRadius: 6,
                                 fontSize: 16,
                                 fontWeight: 800,
                                 cursor: "pointer",
-                                boxShadow: `0 4px 12px rgba(37, 99, 235, 0.15)`,
+                                boxShadow: `0 0 10px ${C.accent}, 0 0 20px rgba(255, 0, 127, 0.5)`,
                                 transition: "all 0.3s ease",
                             }}
                             onMouseEnter={(e) => {
                                 e.target.style.transform = "translateY(-2px)";
-                                e.target.style.boxShadow = `0 6px 18px rgba(37, 99, 235, 0.25)`;
+                                e.target.style.boxShadow = `0 0 14px ${C.accent}, 0 0 28px rgba(255, 0, 127, 0.55)`;
                             }}
                             onMouseLeave={(e) => {
                                 e.target.style.transform = "translateY(0)";
-                                e.target.style.boxShadow = `0 4px 12px rgba(37, 99, 235, 0.15)`;
+                                e.target.style.boxShadow = `0 0 10px ${C.accent}, 0 0 20px rgba(255, 0, 127, 0.5)`;
                             }}
                         >
                             Get Started

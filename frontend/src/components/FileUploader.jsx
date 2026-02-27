@@ -41,17 +41,18 @@ export default function FileUploader({ label, icon, onFilesChange, files = [] })
                     background: C.panel,
                     padding: "16px",
                     borderRadius: 8,
-                    border: `1px dashed ${isDragging ? C.blue : C.border}`,
+                    border: `1px dashed ${isDragging ? C.blue : C.glassBorder}`,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    transition: "all 0.2s ease"
+                    transition: "all 0.2s ease",
+                    boxShadow: isDragging ? "0 0 14px rgba(0, 255, 255, 0.35)" : "none",
                 }}
             >
                 <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <span style={{
-                        background: icon === "🆔" ? "#a855f7" : C.text,
-                        color: "#000",
+                        background: icon === "🆔" ? C.purple : C.accent,
+                        color: C.text,
                         width: 24,
                         height: 24,
                         borderRadius: 4,
@@ -70,14 +71,15 @@ export default function FileUploader({ label, icon, onFilesChange, files = [] })
                     <button
                         onClick={() => fileInputRef.current.click()}
                         style={{
-                            background: C.blue,
-                            color: "#fff",
+                            background: C.accent,
+                            color: C.text,
                             border: "none",
                             padding: "6px 12px",
                             borderRadius: 4,
                             fontSize: 11,
                             fontWeight: 700,
-                            cursor: "pointer"
+                            cursor: "pointer",
+                            boxShadow: `0 0 10px ${C.accent}`,
                         }}
                     >
                         Upload
@@ -99,7 +101,7 @@ export default function FileUploader({ label, icon, onFilesChange, files = [] })
                             display: "flex",
                             justifyContent: "space-between",
                             alignItems: "center",
-                            background: C.panel + "88",
+                            background: "rgba(12,12,22,0.9)",
                             padding: "6px 12px",
                             borderRadius: 6,
                             fontSize: 11,

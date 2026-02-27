@@ -50,23 +50,16 @@ export default function Login() {
     };
 
     const getButtonColor = () => {
-        if (role === "admin") return "#a855f7";
-        if (role === "reviewer") return "#a855f7";
-        if (role === "claimer") return "#a855f7";
+        if (role === "admin") return C.purple;
+        if (role === "reviewer") return C.blue;
+        if (role === "claimer") return C.accent;
     };
 
     return (
         <div
             style={{
                 minHeight: "100vh",
-                backgroundImage: `
-      linear-gradient(to bottom right, rgba(248,250,252,0.75), rgba(255,255,255,0.75)),
-      url("https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=2070&auto=format&fit=crop")
-    `,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundAttachment: "fixed",
-                backgroundRepeat: "no-repeat",
+                                background: "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -78,10 +71,10 @@ export default function Login() {
                     width: "100%",
                     maxWidth: 420,
                     padding: "40px",
-                    background: "#FFFFFF",
-                    border: `1px solid #E2E8F0`,
+                    background: C.panel,
+                    border: `1px solid ${C.glassBorder}`,
                     borderRadius: 12,
-                    boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                    boxShadow: "0 0 24px rgba(157, 0, 255, 0.25)",
                     textAlign: "center"
                 }}
             >
@@ -92,7 +85,7 @@ export default function Login() {
                     style={{
                         background: "transparent",
                         border: "none",
-                        color: "#64748B",
+                        color: C.muted,
                         fontSize: 12,
                         fontWeight: 700,
                         cursor: "pointer",
@@ -106,11 +99,11 @@ export default function Login() {
                     {config.icon}
                 </div>
 
-                <h2 style={{ color: "#0F172A", fontSize: 28, fontWeight: 900, marginBottom: 8 }}>
+                <h2 style={{ color: C.text, fontSize: 28, fontWeight: 900, marginBottom: 8 }}>
                     {config.title}
                 </h2>
 
-                <p style={{ color: "#64748B", fontSize: 14, marginBottom: 40 }}>
+                <p style={{ color: C.muted, fontSize: 14, marginBottom: 40 }}>
                     {config.desc}
                 </p>
 
@@ -122,11 +115,11 @@ export default function Login() {
                     onChange={(e) => setEmail(e.target.value)}
                     style={{
                         width: "100%",
-                        background: "#F8FAFC",
-                        border: `1px solid #E2E8F0`,
+                        background: "rgba(10, 10, 18, 0.8)",
+                        border: `1px solid ${C.border}`,
                         padding: "16px",
                         borderRadius: 8,
-                        color: "#0F172A",
+                        color: C.text,
                         fontSize: 14,
                         outline: "none",
                         marginBottom: 16
@@ -141,11 +134,11 @@ export default function Login() {
                     onChange={(e) => setPass(e.target.value)}
                     style={{
                         width: "100%",
-                        background: "#F8FAFC",
-                        border: `1px solid #E2E8F0`,
+                        background: "rgba(10, 10, 18, 0.8)",
+                        border: `1px solid ${C.border}`,
                         padding: "16px",
                         borderRadius: 8,
-                        color: "#0F172A",
+                        color: C.text,
                         fontSize: 14,
                         outline: "none",
                         marginBottom: 20
@@ -157,24 +150,24 @@ export default function Login() {
                     onClick={handleLogin}
                     style={{
                         width: "100%",
-                        background: "#2563EB",
-                        color: "#FFFFFF",
+                        background: getButtonColor(),
+                        color: C.text,
                         border: "none",
                         padding: "18px",
                         borderRadius: 8,
                         fontWeight: 900,
                         fontSize: 16,
                         cursor: "pointer",
-                        boxShadow: `0 4px 12px rgba(37, 99, 235, 0.15)`,
+                        boxShadow: `0 0 10px ${getButtonColor()}, 0 0 20px rgba(157, 0, 255, 0.4)`,
                         transition: "all 0.3s ease"
                     }}
                     onMouseEnter={(e) => {
                         e.currentTarget.style.transform = "translateY(-2px)";
-                        e.currentTarget.style.boxShadow = `0 6px 18px rgba(37, 99, 235, 0.25)`;
+                        e.currentTarget.style.boxShadow = `0 0 14px ${getButtonColor()}, 0 0 24px rgba(157, 0, 255, 0.5)`;
                     }}
                     onMouseLeave={(e) => {
                         e.currentTarget.style.transform = "translateY(0)";
-                        e.currentTarget.style.boxShadow = `0 4px 12px rgba(37, 99, 235, 0.15)`;
+                        e.currentTarget.style.boxShadow = `0 0 10px ${getButtonColor()}, 0 0 20px rgba(157, 0, 255, 0.4)`;
                     }}
                     onMouseDown={(e) => {
                         e.currentTarget.style.transform = "translateY(2px)";
@@ -186,8 +179,8 @@ export default function Login() {
                     Login to Portal
                 </button>
 
-                <div style={{ marginTop: 40, paddingTop: 20, borderTop: `1px solid #E2E8F0` }}>
-                    <span style={{ color: "#64748B", fontSize: 13 }}>
+                <div style={{ marginTop: 40, paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
+                    <span style={{ color: C.muted, fontSize: 13 }}>
                         Need access? Contact your administrator.
                     </span>
                 </div>

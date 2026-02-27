@@ -7,9 +7,9 @@ const RoleCard = ({ title, desc, icon, onClick }) => {
         <div
             onClick={onClick}
             style={{
-                background: "#FFFFFF",
+                background: C.panel,
                 backdropFilter: "blur(8px)",
-                border: "1px solid #E2E8F0",
+                border: `1px solid ${C.glassBorder}`,
                 borderRadius: 12,
                 padding: "36px 28px",
                 flex: "1 1 280px",
@@ -20,28 +20,28 @@ const RoleCard = ({ title, desc, icon, onClick }) => {
                 alignItems: "center",
                 gap: 18,
                 textAlign: "center",
-                boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
+                boxShadow: "0 0 12px rgba(157, 0, 255, 0.18)",
             }}
             onMouseEnter={(e) => {
                 e.currentTarget.style.transform = "translateY(-8px)";
                 e.currentTarget.style.boxShadow =
-                    "0 12px 30px rgba(37, 99, 235, 0.15)";
+                    "0 0 20px rgba(0, 255, 255, 0.3)";
                 e.currentTarget.style.border =
-                    "1px solid #2563EB";
+                    `1px solid ${C.blue}`;
             }}
             onMouseLeave={(e) => {
                 e.currentTarget.style.transform = "translateY(0)";
                 e.currentTarget.style.boxShadow =
-                    "0 1px 3px rgba(0,0,0,0.08)";
+                    "0 0 12px rgba(157, 0, 255, 0.18)";
                 e.currentTarget.style.border =
-                    "1px solid #E2E8F0";
+                    `1px solid ${C.glassBorder}`;
             }}
         >
             <div style={{ fontSize: 48 }}>{icon}</div>
 
             <h3
                 style={{
-                    color: "#0F172A",
+                    color: C.text,
                     fontSize: 22,
                     fontWeight: 800,
                     letterSpacing: 0.5,
@@ -52,7 +52,7 @@ const RoleCard = ({ title, desc, icon, onClick }) => {
 
             <p
                 style={{
-                    color: "#64748B",
+                    color: C.muted,
                     fontSize: 14,
                     lineHeight: 1.6,
                     maxWidth: 240,
@@ -71,14 +71,7 @@ export default function RoleSelect() {
         <div
             style={{
                 minHeight: "100vh",
-                backgroundImage: `
-      linear-gradient(to bottom right, rgba(248,250,252,0.75), rgba(255,255,255,0.75)),
-      url("https://images.unsplash.com/photo-1639322537228-f710d846310a?q=80&w=2070&auto=format&fit=crop")
-    `,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-                backgroundAttachment: "fixed",
-                backgroundRepeat: "no-repeat",
+                                background: "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -89,7 +82,7 @@ export default function RoleSelect() {
                 <div style={{ textAlign: "center", marginBottom: 56 }}>
                     <h2
                         style={{
-                            color: "#0F172A",
+                            color: C.text,
                             fontSize: 48,          // bigger
                             fontWeight: 900,
                             marginBottom: 8,
@@ -102,7 +95,7 @@ export default function RoleSelect() {
 
                     <p
                         style={{
-                            color: "#64748B",
+                            color: C.muted,
                             fontSize: 16,
                         }}
                     >

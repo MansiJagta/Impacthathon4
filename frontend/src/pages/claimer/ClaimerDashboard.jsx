@@ -1,77 +1,37 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { C } from "../../constants/theme";
 import { Badge } from "../../components/Badge";
 import api from "../../services/api";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    PieChart,
+    Pie,
+    Cell,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid,
+    AreaChart,
+    Area,
+} from "recharts";
 
-const trendData = [
-    { name: 'Jan', amount: 45000 },
-    { name: 'Feb', amount: 52000 },
-    { name: 'Mar', amount: 38000 },
-    { name: 'Apr', amount: 65000 },
-    { name: 'May', amount: 48000 },
-    { name: 'Jun', amount: 72000 },
-];
-
-const categoryData = [
-    { name: 'Health', value: 45, color: '#3b82f6' },
-    { name: 'Motor', value: 30, color: '#10b981' },
-    { name: 'Property', value: 25, color: '#f59e0b' },
-];
-
-const StatCard = ({ label, value, color }) => {
-    const [hover, setHover] = useState(false);
-
-    return (
-        <div
-            onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => setHover(false)}
-            style={{
-                background: "#FFFFFF",
-                border: `1px solid ${hover ? color : "#E2E8F0"}`,
-                borderRadius: 12,
-                padding: "28px",
-                flex: 1,
-                textAlign: "center",
-                transition: "all 0.3s ease",
-                transform: hover ? "translateY(-6px)" : "translateY(0)",
-                boxShadow: hover ? `0 12px 30px ${color}33` : "none",
-                position: "relative",
-                overflow: "hidden"
-            }}
-        >
-            {/* top accent line */}
-            <div style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: 3,
-                background: color,
-                opacity: 0.7
-            }} />
-
-            <div style={{
-                color: color,
-                fontSize: 40,
-                fontWeight: 900,
-                marginBottom: 10
-            }}>
-                {value}
-            </div>
-
-            <div style={{
-                color: "#64748B",
-                fontSize: 12,
-                fontWeight: 800,
-                textTransform: "uppercase",
-                letterSpacing: 1
-            }}>
-                {label}
-            </div>
-        </div>
-    );
+const statusNodeLabel = {
+    node1_extraction: "OCR",
+    node2_cross_validation: "Validation",
+    node3_policy_coverage: "Validation",
+    node4_fraud_detection: "Validation",
+    node6_explanation: "Decision",
+    node7_decision: "Decision",
 };
+
+const StatCard = ({ label, value, color }) => (
+    <div className="glass-card animate-fadeInUp" style={{ padding: 20, borderRadius: 12, border: `1px solid ${color}55`, minWidth: 180 }}>
+        <div style={{ color, fontSize: 28, fontWeight: 900 }}>{value}</div>
+        <div style={{ color: C.muted, fontSize: 11, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
+    </div>
+);
 
 export default function ClaimerDashboard({ onNew, onHistory }) {
     const [data, setData] = useState(null);
@@ -87,8 +47,51 @@ export default function ClaimerDashboard({ onNew, onHistory }) {
                     setError("No user email found. Please login.");
                     return;
                 }
-                const dashboardData = await api.getClaimerDashboard(userEmail);
-                setData(dashboardData);
+                const [dashboardData, claimsData] = await Promise.all([
+                    api.getClaimerDashboard(userEmail),
+                    api.listClaims({ claimer_email: userEmail, limit: 200 }),
+                ]);
+
+                let scopedClaims = claimsData?.claims || [];
+                let demoMode = false;
+
+                if (scopedClaims.length === 0) {
+                    const globalClaimsData = await api.listClaims({ limit: 200 });
+                    scopedClaims = globalClaimsData?.claims || [];
+                    demoMode = scopedClaims.length > 0;
+                }
+
+                const fallbackRecent = scopedClaims.slice(0, 5);
+                const fallbackStats = scopedClaims.reduce(
+                    (acc, claim) => {
+                        const status = String(claim?.status || "");
+                        acc.total += 1;
+                        if (status === "APPROVED") acc.approved += 1;
+                        if (status === "REJECTED") acc.rejected += 1;
+                        if (["PENDING_REVIEW", "REQUESTED_MORE_INFO"].includes(status)) acc.pending += 1;
+                        if (["FLAGGED_FOR_REVIEW", "ESCALATED_FRAUD_REVIEW"].includes(status)) acc.flagged += 1;
+                        return acc;
+                    },
+                    { total: 0, approved: 0, pending: 0, flagged: 0, rejected: 0 }
+                );
+
+                const currentStats = dashboardData?.stats || { total: 0, approved: 0, pending: 0, flagged: 0 };
+                const hasScopedStats = Number(currentStats.total || 0) > 0;
+
+                setData({
+                    ...dashboardData,
+                    stats: hasScopedStats
+                        ? currentStats
+                        : {
+                            total: fallbackStats.total,
+                            approved: fallbackStats.approved,
+                            pending: fallbackStats.pending,
+                            flagged: fallbackStats.flagged,
+                        },
+                    recent_claims: (dashboardData?.recent_claims || []).length > 0 ? dashboardData.recent_claims : fallbackRecent,
+                    all_claims: scopedClaims,
+                    is_demo_mode: demoMode,
+                });
             } catch (err) {
                 console.error("Dashboard fetch error:", err);
                 setError("Failed to fetch dashboard data.");
@@ -99,227 +102,178 @@ export default function ClaimerDashboard({ onNew, onHistory }) {
         fetchDashboard();
     }, []);
 
-    if (loading) return <div style={{ color: "#64748B", padding: 40 }}>Loading dashboard analytics...</div>;
+    const allClaims = data?.all_claims || [];
+    const stats = data?.stats || { total: 0, approved: 0, pending: 0, flagged: 0 };
+    const recentClaims = data?.recent_claims || [];
+    const isDemoMode = Boolean(data?.is_demo_mode);
+
+    const transparency = useMemo(() => {
+        const phaseCounts = { OCR: 0, Validation: 0, Decision: 0 };
+        let highDocHealth = 0;
+        let minimalValidation = 0;
+        let recoveryRevenue = 0;
+
+        const monthlyMap = new Map();
+
+        allClaims.forEach((claim) => {
+            const node = claim.current_node || "node7_decision";
+            const phase = statusNodeLabel[node] || "Decision";
+            phaseCounts[phase] += 1;
+
+            const ocrAccuracy = Number(claim?.ai_metrics?.ocr_accuracy || 0);
+            if (ocrAccuracy >= 0.88) highDocHealth += 1;
+            else minimalValidation += 1;
+
+            const settled = claim?.settlement?.is_settled;
+            if (settled) recoveryRevenue += Number(claim?.settlement?.recovery_revenue || 0);
+
+            const date = claim?.created_at ? new Date(claim.created_at) : new Date();
+            const month = date.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+            const prev = monthlyMap.get(month) || { month, amount: 0, count: 0 };
+            prev.amount += Number(claim?.claim_amount || 0);
+            prev.count += 1;
+            monthlyMap.set(month, prev);
+        });
+
+        const timeline = [
+            { phase: "OCR", value: phaseCounts.OCR },
+            { phase: "Validation", value: phaseCounts.Validation },
+            { phase: "Decision", value: phaseCounts.Decision },
+        ];
+
+        const total = Math.max(allClaims.length, 1);
+        return {
+            timeline,
+            docHealth: [
+                { name: "Successfully Processed", value: Number(((highDocHealth / total) * 100).toFixed(2)), color: C.blue },
+                { name: "Minimal Validation", value: Number(((minimalValidation / total) * 100).toFixed(2)), color: C.orange },
+            ],
+            settledClaims: allClaims.filter((claim) => Boolean(claim?.settlement?.is_settled)).slice(0, 6),
+            recoveryRevenue,
+            monthlyTrend: Array.from(monthlyMap.values()),
+        };
+    }, [allClaims]);
+
+    const statusDistribution = [
+        { name: "Approved", value: Number(stats.approved || 0), color: C.blue },
+        { name: "Pending", value: Number(stats.pending || 0), color: C.orange },
+        { name: "Flagged", value: Number(stats.flagged || 0), color: C.accent },
+    ];
+
+    if (loading) return <div style={{ color: C.muted, padding: 40 }}>Loading dashboard analytics...</div>;
     if (error) return <div style={{ color: "#ef4444", padding: 40 }}>{error}</div>;
 
-    const { stats, recent_claims } = data || { stats: { total: 0, approved: 0, pending: 0, flagged: 0 }, recent_claims: [] };
-
-    const formatDate = (dateStr) => {
-        if (!dateStr) return "N/A";
-        const date = new Date(dateStr);
-        return date.toLocaleDateString();
-    };
-
     return (
-        <div>
-            {/* Stats Row */}
-            <div style={{ display: "flex", gap: 20, marginBottom: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            {isDemoMode && (
+                <div className="glass-card" style={{ padding: "10px 14px", borderRadius: 10, color: C.blue, fontSize: 12, fontWeight: 700 }}>
+                    Showing seeded portfolio analytics because this account has no submitted claims yet.
+                </div>
+            )}
+            <div style={{ display: "flex", gap: 14, flexWrap: "wrap" }}>
                 <StatCard label="Total Claims" value={stats.total} color={C.blue} />
                 <StatCard label="Approved" value={stats.approved} color={C.green} />
-                <StatCard label="Pending" value={stats.pending} color={C.yellow} />
-                <StatCard label="Flagged" value={stats.flagged} color={C.red} />
+                <StatCard label="Pending" value={stats.pending} color={C.orange} />
+                <StatCard label="Flagged" value={stats.flagged} color={C.accent} />
+                <StatCard label="Recovery Revenue" value={`₹${Math.round(transparency.recoveryRevenue).toLocaleString()}`} color={C.purple} />
             </div>
 
-            {/* Graphs Row */}
-            <div style={{ display: "flex", gap: 20, marginBottom: 32 }}>
-                {/* Trend Chart */}
-                <div style={{
-                    flex: 2,
-                    background: "#FFFFFF",
-                    border: `1px solid #E2E8F0`,
-                    borderRadius: 12,
-                    padding: 24
-                }}>
-                    <h3 style={{ color: "#0F172A", fontSize: 14, fontWeight: 700, marginBottom: 20 }}>Claim Volume Trend (Monthly)</h3>
-                    <div style={{ width: "100%", height: 250 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+                <div className="glass-card" style={{ padding: 20, borderRadius: 12 }}>
+                    <h3 style={{ color: C.text, fontSize: 14, fontWeight: 800, marginBottom: 12 }}>Live Status Tracker (OCR → Validation → Decision)</h3>
+                    <div style={{ width: "100%", height: 220 }}>
                         <ResponsiveContainer>
-                            <AreaChart data={trendData}>
-                                <defs>
-                                    <linearGradient id="colorAmt" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#2563EB" stopOpacity={0.3} />
-                                        <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
-                                    </linearGradient>
-                                </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                                <XAxis dataKey="name" stroke="#64748B" fontSize={10} axisLine={false} tickLine={false} />
-                                <YAxis stroke="#64748B" fontSize={10} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${v / 1000}k`} />
-                                <Tooltip
-                                    contentStyle={{ background: "#FFFFFF", border: `1px solid #E2E8F0`, borderRadius: 8 }}
-                                    itemStyle={{ color: "#2563EB" }}
-                                />
-                                <Area type="monotone" dataKey="amount" stroke="#2563EB" fillOpacity={1} fill="url(#colorAmt)" strokeWidth={3} />
-                            </AreaChart>
+                            <BarChart data={transparency.timeline}>
+                                <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false} />
+                                <XAxis dataKey="phase" stroke={C.muted} axisLine={false} tickLine={false} />
+                                <YAxis stroke={C.muted} axisLine={false} tickLine={false} />
+                                <Tooltip contentStyle={{ background: C.panelSolid, border: `1px solid ${C.border}` }} />
+                                <Bar dataKey="value" fill={C.blue} radius={[8, 8, 0, 0]} />
+                            </BarChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
-                {/* Pie Chart */}
-                <div style={{
-                    flex: 1,
-                    background: "#FFFFFF",
-                    border: `1px solid #E2E8F0`,
-                    borderRadius: 12,
-                    padding: 24
-                }}>
-                    <h3 style={{ color: "#0F172A", fontSize: 14, fontWeight: 700, marginBottom: 20 }}>Claims by Category</h3>
-                    <div style={{ width: "100%", height: 250 }}>
+                <div className="glass-card" style={{ padding: 20, borderRadius: 12 }}>
+                    <h3 style={{ color: C.text, fontSize: 14, fontWeight: 800, marginBottom: 12 }}>Document Health</h3>
+                    <div style={{ width: "100%", height: 220 }}>
                         <ResponsiveContainer>
                             <PieChart>
-                                <Pie
-                                    data={categoryData}
-                                    innerRadius={60}
-                                    outerRadius={80}
-                                    paddingAngle={5}
-                                    dataKey="value"
-                                >
-                                    {categoryData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.color} stroke="none" />
+                                <Pie data={transparency.docHealth} dataKey="value" nameKey="name" innerRadius={56} outerRadius={84} paddingAngle={4}>
+                                    {transparency.docHealth.map((entry, idx) => (
+                                        <Cell key={`doc-health-${idx}`} fill={entry.color} />
                                     ))}
                                 </Pie>
-                                <Tooltip
-                                    contentStyle={{ background: "#FFFFFF", border: `1px solid #E2E8F0`, borderRadius: 8 }}
-                                />
+                                <Tooltip formatter={(v) => `${v}%`} />
                             </PieChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
             </div>
 
-            <div style={{ display: "flex", gap: 16, marginBottom: 40 }}>
-                <button
-                    onClick={onNew}
-                    style={{
-                        background: "#2563EB",
-                        color: "#FFFFFF",
-                        border: "none",
-                        padding: "14px 28px",
-                        borderRadius: 8,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 8,
-                        transition: "all 0.3s ease",
-                        boxShadow: `0 4px 12px rgba(37, 99, 235, 0.15)`,
-                    }}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = "translateY(-2px)";
-                        e.currentTarget.style.boxShadow = `0 6px 18px rgba(37, 99, 235, 0.25)`;
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = "translateY(0)";
-                        e.currentTarget.style.boxShadow = `0 4px 12px rgba(37, 99, 235, 0.15)`;
-                    }}
-                >
-                    📄 New Claim Submission
-                </button>
-                <button
-                    onClick={onHistory}
-                    style={{
-                        background: "transparent",
-                        color: "#0F172A",
-                        border: `1px solid #E2E8F0`,
-                        padding: "14px 28px",
-                        borderRadius: 8,
-                        fontWeight: 700,
-                        cursor: "pointer",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 8
-                    }}
-                    onMouseEnter={(e) => e.target.style.background = "#F8FAFC"}
-                    onMouseLeave={(e) => e.target.style.background = "transparent"}
-                >
-                    📜 Full History View
-                </button>
+            <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16 }}>
+                <div className="glass-card" style={{ padding: 20, borderRadius: 12 }}>
+                    <h3 style={{ color: C.text, fontSize: 14, fontWeight: 800, marginBottom: 12 }}>History & Settlement (Recovery Tracker)</h3>
+                    <div style={{ width: "100%", height: 210, marginBottom: 10 }}>
+                        <ResponsiveContainer>
+                            <AreaChart data={transparency.monthlyTrend}>
+                                <CartesianGrid strokeDasharray="3 3" stroke={C.border} vertical={false} />
+                                <XAxis dataKey="month" stroke={C.muted} axisLine={false} tickLine={false} />
+                                <YAxis stroke={C.muted} axisLine={false} tickLine={false} tickFormatter={(v) => `₹${Math.round(v / 1000)}k`} />
+                                <Tooltip formatter={(value) => `₹${Number(value).toLocaleString()}`} contentStyle={{ background: C.panelSolid, border: `1px solid ${C.border}` }} />
+                                <Area type="monotone" dataKey="amount" stroke={C.purple} fill={C.purple} fillOpacity={0.28} />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                        {transparency.settledClaims.length > 0 ? transparency.settledClaims.map((claim) => (
+                            <div key={claim.claim_id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 10px", border: `1px solid ${C.border}`, borderRadius: 8 }}>
+                                <span style={{ color: C.text, fontSize: 12 }}>{claim.claim_id}</span>
+                                <span style={{ color: C.blue, fontWeight: 700, fontSize: 12 }}>+₹{Number(claim?.settlement?.recovery_revenue || 0).toLocaleString()}</span>
+                            </div>
+                        )) : <span style={{ color: C.muted, fontSize: 12 }}>No settled claims yet.</span>}
+                    </div>
+                </div>
+
+                <div className="glass-card" style={{ padding: 20, borderRadius: 12 }}>
+                    <h3 style={{ color: C.text, fontSize: 14, fontWeight: 800, marginBottom: 12 }}>Claim Status Mix</h3>
+                    <div style={{ width: "100%", height: 240 }}>
+                        <ResponsiveContainer>
+                            <PieChart>
+                                <Pie data={statusDistribution} dataKey="value" nameKey="name" innerRadius={55} outerRadius={82}>
+                                    {statusDistribution.map((entry, idx) => (
+                                        <Cell key={`status-${idx}`} fill={entry.color} />
+                                    ))}
+                                </Pie>
+                                <Tooltip />
+                            </PieChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
             </div>
 
-            <div style={{
-                background: "#FFFFFF",
-                border: `1px solid #E2E8F0`,
-                borderRadius: 12,
-                overflow: "hidden"
-            }}>
-                <div style={{ padding: "20px 24px", borderBottom: `1px solid #E2E8F0`, background: "#F8FAFC" }}>
-                    <h3 style={{ color: "#64748B", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1 }}>
-                        Recent Claims Tracking
-                    </h3>
+            <div style={{ display: "flex", gap: 12 }}>
+                <button onClick={onNew} className="animate-pulseGlow" style={{ background: C.accent, color: C.text, border: "none", borderRadius: 8, padding: "12px 20px", fontWeight: 800, cursor: "pointer" }}>📄 New Claim Submission</button>
+                <button onClick={onHistory} style={{ background: "transparent", color: C.text, border: `1px solid ${C.border}`, borderRadius: 8, padding: "12px 20px", fontWeight: 700, cursor: "pointer" }}>📜 Full History View</button>
+            </div>
+
+            <div className="glass-card" style={{ borderRadius: 12, overflow: "hidden" }}>
+                <div style={{ padding: "16px 18px", borderBottom: `1px solid ${C.border}`, background: "rgba(10,10,18,0.65)" }}>
+                    <h3 style={{ color: C.muted, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: 1 }}>Recent Claims Tracking</h3>
                 </div>
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                     <tbody>
-                        {recent_claims.length > 0 ? (
-                            recent_claims.map((c, i) => (
-                                <tr
-                                    key={i}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.background = "#F8FAFC";
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.background = "transparent";
-                                    }}
-                                    style={{
-                                        transition: "background 0.2s ease",
-                                        borderBottom:
-                                            i === recent_claims.length - 1
-                                                ? "none"
-                                                : `1px solid #E2E8F0`,
-                                    }}
-                                >
-                                    <td style={{ padding: "20px 24px", color: "#2563EB", fontWeight: 700, fontSize: 13 }}>
-                                        {c.claim_id}
-                                    </td>
-
-                                    <td style={{ padding: "20px 24px" }}>
-                                        <span
-                                            style={{
-                                                background: "#F1F5F9",
-                                                color: "#0F172A",
-                                                padding: "4px 12px",
-                                                borderRadius: 4,
-                                                fontSize: 11,
-                                                fontWeight: 700,
-                                            }}
-                                        >
-                                            {c.claim_type}
-                                        </span>
-                                    </td>
-
-                                    <td style={{ padding: "20px 24px", color: "#0F172A", fontWeight: 800 }}>
-                                        ₹{c.claim_amount?.toLocaleString()}
-                                    </td>
-
-                                    <td style={{ padding: "20px 24px", color: "#64748B", fontSize: 12 }}>
-                                        {c.summary}
-                                    </td>
-
-                                    <td style={{ padding: "20px 24px" }}>
-                                        <Badge status={c.badge} />
-                                    </td>
-
-                                    <td
-                                        style={{
-                                            padding: "20px 24px",
-                                            color: "#64748B",
-                                            fontSize: 11,
-                                            textAlign: "right",
-                                        }}
-                                    >
-                                        {formatDate(c.created_at)}
-                                    </td>
-                                </tr>
-                            ))
-                        ) : (
+                        {recentClaims.length > 0 ? recentClaims.map((claim) => (
+                            <tr key={claim.claim_id} style={{ borderBottom: `1px solid ${C.border}` }}>
+                                <td style={{ padding: "14px 16px", color: C.blue, fontWeight: 700, fontSize: 12 }}>{claim.claim_id}</td>
+                                <td style={{ padding: "14px 16px", color: C.text, fontSize: 12 }}>{claim.claim_type}</td>
+                                <td style={{ padding: "14px 16px", color: C.text, fontWeight: 700, fontSize: 12 }}>₹{Number(claim.claim_amount || 0).toLocaleString()}</td>
+                                <td style={{ padding: "14px 16px" }}><Badge status={claim.badge} /></td>
+                                <td style={{ padding: "14px 16px", color: C.muted, fontSize: 12 }}>{claim.summary || "-"}</td>
+                            </tr>
+                        )) : (
                             <tr>
-                                <td
-                                    colSpan="6"
-                                    style={{
-                                        padding: "30px",
-                                        textAlign: "center",
-                                        color: "#64748B",
-                                    }}
-                                >
-                                    No recent claims found.
-                                </td>
+                                <td colSpan="5" style={{ padding: 20, color: C.muted, textAlign: "center" }}>No recent claims found.</td>
                             </tr>
                         )}
                     </tbody>
@@ -328,4 +282,3 @@ export default function ClaimerDashboard({ onNew, onHistory }) {
         </div>
     );
 }
-

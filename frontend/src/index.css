@@ -2,10 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
-@keyframes fadeIn {
+:root {
+    --bg: #05050C;
+    --panel: rgba(20, 20, 30, 0.72);
+    --panel-solid: #11111D;
+    --text: #EAF6FF;
+    --muted: #9FB5D1;
+    --magenta: #FF007F;
+    --cyan: #00FFFF;
+    --purple: #9D00FF;
+    --orange: #FF5F00;
+    --border: rgba(157, 0, 255, 0.35);
+    --glass-border: rgba(0, 255, 255, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(circle at 12% 8%, rgba(157, 0, 255, 0.26), transparent 35%),
+        radial-gradient(circle at 88% 20%, rgba(0, 255, 255, 0.18), transparent 30%),
+        radial-gradient(circle at 55% 100%, rgba(255, 0, 127, 0.18), transparent 38%),
+        var(--bg);
+}
+
+.glass-card {
+    background: var(--panel);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+}
+
+.neon-magenta {
+    box-shadow: 0 0 10px #FF007F, 0 0 20px rgba(255, 0, 127, 0.5);
+}
+
+.neon-cyan {
+    box-shadow: 0 0 10px #00FFFF, 0 0 20px rgba(0, 255, 255, 0.4);
+}
+
+.scanlines {
+    position: relative;
+    overflow: hidden;
+}
+
+.scanlines::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02),
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+@keyframes floatY {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes pulseGlow {
+    0%,
+    100% {
+        box-shadow: 0 0 12px rgba(255, 0, 127, 0.45), 0 0 24px rgba(157, 0, 255, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 16px rgba(0, 255, 255, 0.5), 0 0 28px rgba(157, 0, 255, 0.45);
+    }
+}
+
+@keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(18px);
     }
 
     to {

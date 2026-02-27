@@ -386,7 +386,7 @@ export default function NewClaimForm() {
                 borderRadius: 20,
                 padding: "48px",
                 boxShadow: "0 30px 60px rgba(0,0,0,0.12)",
-                maxWidth: "1200px",
+                width: "100%",
                 margin: "60px auto",
                 backdropFilter: "blur(6px)",
             }}

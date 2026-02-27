@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { C } from "./constants/theme";
 import Nav from "./components/Nav";
+import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import RoleSelect from "./pages/RoleSelect";
 import Login from "./pages/Login";
@@ -14,25 +14,19 @@ import { Routes, Route } from "react-router-dom";
 
 
 export default function App() {
-  const [screen, setScreen] = useState("landing"); // landing | roleSelect | login | portal
-  const [role, setRole] = useState(null);
-
-  const handleLogout = () => {
-    setRole(null);
-    setScreen("landing");
-  };
-
   return (
     <div
       style={{
-        fontFamily: "'DM Sans', sans-serif",
+        fontFamily: C.sans,
         minHeight: "100vh",
-        color: "#0F172A",
-        background: "linear-gradient(135deg, #0F172A 0%, #1E3A8A 40%, #2563EB 100%)"
+        color: C.text,
+        background: C.bg,
+        display: "flex",
+        flexDirection: "column",
       }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         ::-webkit-scrollbar { width: 6px; } 
         ::-webkit-scrollbar-thumb { background: ${C.border}; border-radius: 3px; }
@@ -41,7 +35,7 @@ export default function App() {
 
       <Nav />
 
-      <main>
+      <main style={{ flex: 1 }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/role-select" element={<RoleSelect />} />
@@ -53,6 +47,8 @@ export default function App() {
           <Route path="/claim-details/:id" element={<ClaimDetailsPage />} />
         </Routes>
       </main>
+
+      <Footer />
     </div>
   );
 }

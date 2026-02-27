@@ -1,0 +1,51 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg2" x1="130" y1="70" x2="1510" y2="860" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#05050C"/>
+      <stop offset="0.5" stop-color="#160622"/>
+      <stop offset="1" stop-color="#081126"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="800" y1="150" x2="800" y2="690" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00FFFF"/>
+      <stop offset="0.5" stop-color="#9D00FF"/>
+      <stop offset="1" stop-color="#FF007F"/>
+    </linearGradient>
+    <filter id="softGlow" x="0" y="0" width="1600" height="900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg2)"/>
+
+  <g opacity="0.35">
+    <path d="M200 220H1400" stroke="#1D3555"/>
+    <path d="M200 330H1400" stroke="#1D3555"/>
+    <path d="M200 440H1400" stroke="#1D3555"/>
+    <path d="M200 550H1400" stroke="#1D3555"/>
+    <path d="M200 660H1400" stroke="#1D3555"/>
+    <path d="M350 170V730" stroke="#1D3555"/>
+    <path d="M600 170V730" stroke="#1D3555"/>
+    <path d="M850 170V730" stroke="#1D3555"/>
+    <path d="M1100 170V730" stroke="#1D3555"/>
+    <path d="M1350 170V730" stroke="#1D3555"/>
+  </g>
+
+  <g filter="url(#softGlow)">
+    <path d="M800 120L1040 215V410C1040 545 936 662 800 705C664 662 560 545 560 410V215L800 120Z" fill="#0D1328" stroke="url(#shield)" stroke-width="10"/>
+    <path d="M690 410L760 480L920 320" stroke="#00FFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <rect x="180" y="160" width="280" height="130" rx="18" fill="#0F182E" stroke="#00FFFF" stroke-opacity="0.5"/>
+  <text x="210" y="215" fill="#EAF6FF" font-size="26" font-family="Inter, sans-serif" font-weight="700">Policy Match</text>
+  <text x="210" y="258" fill="#00FFFF" font-size="44" font-family="Inter, sans-serif" font-weight="800">98.2%</text>
+
+  <rect x="1140" y="610" width="290" height="130" rx="18" fill="#170D23" stroke="#FF007F" stroke-opacity="0.6"/>
+  <text x="1170" y="665" fill="#EAF6FF" font-size="26" font-family="Inter, sans-serif" font-weight="700">Fraud Shield</text>
+  <text x="1170" y="708" fill="#FF007F" font-size="44" font-family="Inter, sans-serif" font-weight="800">ACTIVE</text>
+
+  <text x="520" y="800" fill="#9FB5D1" font-size="24" font-family="JetBrains Mono, monospace">SECURE CLAIM VALIDATION PIPELINE</text>
+</svg>

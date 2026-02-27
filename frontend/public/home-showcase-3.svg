@@ -1,0 +1,47 @@
+<svg width="1600" height="900" viewBox="0 0 1600 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg3" x1="150" y1="80" x2="1460" y2="840" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#05050C"/>
+      <stop offset="0.52" stop-color="#10061E"/>
+      <stop offset="1" stop-color="#071325"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="500" y1="200" x2="1100" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00FFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FF007F" stop-opacity="0.2"/>
+    </linearGradient>
+    <filter id="neon" x="0" y="0" width="1600" height="900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg3)"/>
+
+  <g opacity="0.45">
+    <rect x="240" y="120" width="1120" height="660" rx="30" stroke="#27406A"/>
+    <rect x="290" y="170" width="1020" height="560" rx="24" stroke="#27406A"/>
+  </g>
+
+  <rect x="520" y="210" width="560" height="480" rx="26" fill="url(#chip)" stroke="#00FFFF" stroke-opacity="0.5"/>
+
+  <g filter="url(#neon)">
+    <rect x="620" y="310" width="360" height="280" rx="18" fill="#0D1428" stroke="#9D00FF" stroke-opacity="0.7"/>
+    <path d="M680 360H920" stroke="#00FFFF" stroke-width="4"/>
+    <path d="M680 405H920" stroke="#00FFFF" stroke-width="4"/>
+    <path d="M680 450H920" stroke="#00FFFF" stroke-width="4"/>
+    <path d="M680 495H920" stroke="#00FFFF" stroke-width="4"/>
+    <circle cx="740" cy="555" r="16" fill="#FF007F"/>
+    <circle cx="800" cy="555" r="16" fill="#7A5CFF"/>
+    <circle cx="860" cy="555" r="16" fill="#00FFFF"/>
+  </g>
+
+  <path d="M520 450H430" stroke="#FF5F00" stroke-width="8" stroke-linecap="round"/>
+  <path d="M1080 450H1170" stroke="#FF5F00" stroke-width="8" stroke-linecap="round"/>
+  <path d="M800 210V130" stroke="#FF5F00" stroke-width="8" stroke-linecap="round"/>
+  <path d="M800 690V770" stroke="#FF5F00" stroke-width="8" stroke-linecap="round"/>
+
+  <text x="505" y="805" fill="#9FB5D1" font-size="24" font-family="JetBrains Mono, monospace">LANGGRAPH + FASTAPI CLAIMS INTELLIGENCE CORE</text>
+</svg>
