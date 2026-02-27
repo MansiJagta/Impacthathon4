@@ -28,13 +28,23 @@ class ClaimSummary(BaseModel):
     claim_id: str
     claim_type: str
     claim_amount: float
+    claimer: dict[str, Any] | None = None
     status: str
     badge: str
+    ai_decision: str | None = None
     fraud_score: float = 0.0
     risk_score: float = 0.0
     created_at: datetime | None = None
     summary: str | None = None
     review_note: str | None = None
+    ai_metrics: dict[str, Any] | None = None
+    flags: list[str] = Field(default_factory=list)
+    assigned_to: str | None = None
+    risk_reasoning: str | None = None
+    current_node: str | None = None
+    processing_time_days: int | None = None
+    status_display: str | None = None
+    settlement: dict[str, Any] | None = None
 
 
 class DashboardStats(BaseModel):
